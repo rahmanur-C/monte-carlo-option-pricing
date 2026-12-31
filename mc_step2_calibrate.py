@@ -6,20 +6,19 @@ ticker = "AAPL"
 data = yf.Ticker(ticker).history(period="5y")
 close = data["Close"]
 
-# Log return = ln(today's price / yesterday's price). 
+# Log return = ln( 2day / yest)
 log_ret = np.log(close / close.shift(1)).dropna()
 
-sigma_daily = log_ret.std()              # spread of the daily log returns
-sigma = sigma_daily * np.sqrt(252)       # annualise: variance, spread grows as sqrt(time)
+sigma_daily = log_ret.std()             
+sigma = sigma_daily * np.sqrt(252)       
 
 print(f"Estimated daily volatility:  {sigma_daily:.4f}")
 print(f"Estimated annual volatility: {sigma:.4f}")
 
-# assume a drift.
 mu = 0.07
 
-S0 = float(close.iloc[-1])   # start from Apple's latest real price
-T = 1.0                      # one year
+S0 = float(close.iloc[-1])  
+T = 1.0                      # year
 steps = 252
 n_paths = 100_000
 dt = T / steps
@@ -30,14 +29,13 @@ S = np.full(n_paths, S0)
 for _ in range(steps):
     Z = rng.standard_normal(n_paths)
     S = S * np.exp((mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * Z)
-# After the loop, S holds the 100,000 simulated prices one year from now.
 
-theory_mean = S0 * np.exp(mu * T)                        # expected price
-theory_median = S0 * np.exp((mu - 0.5 * sigma**2) * T)   # middle price
-theory_logsd = sigma * np.sqrt(T)                        # spread of ln(S_T / S0)
+theory_mean = S0 * np.exp(mu * T)                        
+theory_median = S0 * np.exp((mu - 0.5 * sigma**2) * T)  
+theory_logsd = sigma * np.sqrt(T)                        
 
 sim_mean = S.mean()
-std_error = S.std(ddof=1) / np.sqrt(n_paths)   # how uncertain the simulated mean is
+std_error = S.std(ddof=1) / np.sqrt(n_paths)   # error / unc
 
 print()
 print(f"Mean price:     simulated {sim_mean:.2f} +/- {std_error:.2f}   theory {theory_mean:.2f}")
