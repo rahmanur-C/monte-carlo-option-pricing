@@ -2,12 +2,11 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Option and market parameters
 S0 = 100.0     # current stock price
 K = 100.0      # strike
 r = 0.04       # risk free interest rate
-sigma = 0.28   # volatility (close estimation for Apple)
-T = 1.0        # time until the option expires, in years
+sigma = 0.28   # volatility Apple, approx
+T = 1.0        # time option expires , YEArs
 
 
 def norm_cdf(x):
@@ -24,7 +23,7 @@ def black_scholes_call(S0, K, r, sigma, T):
 def mc_call(n_paths, rng):
     Z = rng.standard_normal(n_paths)
     S_T = S0 * np.exp((r - 0.5 * sigma**2) * T + sigma * np.sqrt(T) * Z)
-    payoff = np.maximum(S_T - K, 0.0)             # a call is worth S_T - K if positive, else 0
+    payoff = np.maximum(S_T - K, 0.0)             
     discounted = math.exp(-r * T) * payoff        
     price = discounted.mean()
     std_error = discounted.std(ddof=1) / np.sqrt(n_paths)
@@ -41,7 +40,6 @@ print(f"Monte Carlo:           {price:.4f} +/- {se:.4f}")
 print(f"Difference:            {abs(price - exact):.4f}  ({abs(price - exact) / se:.2f} standard errors)")
 
 
-# experiment 200 times and measure the typical (root-mean-square) error.
 sizes = [100, 300, 1_000, 3_000, 10_000, 30_000, 100_000]
 repeats = 200
 rms_errors = []
@@ -49,7 +47,6 @@ for n in sizes:
     errors = [mc_call(n, rng)[0] - exact for _ in range(repeats)]
     rms_errors.append(np.sqrt(np.mean(np.square(errors))))
 
-# Fit a straight line to log(error) against log(N)
 slope, intercept = np.polyfit(np.log(sizes), np.log(rms_errors), 1)
 print(f"\nFitted slope of log(error) vs log(N): {slope:.3f}   (theory: -0.5)")
 
