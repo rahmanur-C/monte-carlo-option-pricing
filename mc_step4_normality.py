@@ -10,14 +10,12 @@ log_ret = np.log(close / close.shift(1)).dropna()
 r = log_ret.to_numpy()                              
 n = len(r)
 
-# Standardise
 z = (r - r.mean()) / r.std(ddof=1)
-
 
 skew = np.mean(z**3)                  
 excess_kurtosis = np.mean(z**4) - 3  
 
-# Jarque-Bera test
+# JarqBera test
 jb = n / 6 * (skew**2 + excess_kurtosis**2 / 4)
 p_value = math.exp(-jb / 2)           # chi^2 , F=2=deg of freedom
 
@@ -29,10 +27,10 @@ def tail_prob(x):
 observed_3sd = np.mean(np.abs(z) > 3)
 normal_3sd = tail_prob(3)
 
-biggest_idx = np.argmax(np.abs(z))           # position of the most extreme day
+biggest_idx = np.argmax(np.abs(z))           # position most extreme day
 biggest = abs(z[biggest_idx])
-biggest_date = log_ret.index[biggest_idx]    # the date of that day
-biggest_move = np.expm1(r[biggest_idx])      # the ordinary percentage change that day
+biggest_date = log_ret.index[biggest_idx]    # date
+biggest_move = np.expm1(r[biggest_idx])      # ODC of day
 years_between = 1 / (tail_prob(biggest) * 252)
 
 print(f"Number of daily returns:     {n}")
@@ -44,7 +42,6 @@ print(f"Days beyond 3 standard deviations:  observed {observed_3sd:.2%}   normal
 print(f"Biggest single-day move:     {biggest:.1f} standard deviations, on {biggest_date.date()} ({biggest_move:+.1%})")
 print(f"A normal model would produce a day that extreme about once every {years_between:.2e} years")
 
-# Plot real returns vs the normal curve
 x = np.linspace(-8, 8, 400)
 normal_pdf = np.exp(-0.5 * x**2) / np.sqrt(2 * np.pi)
 
